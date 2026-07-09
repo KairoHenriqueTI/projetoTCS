@@ -12,10 +12,12 @@ import com.senac.travelapp.data.remote.dto.Part
 import retrofit2.HttpException
 import java.io.IOException
 
+// Centraliza as operacoes de dados relacionadas a ItineraryRepository.
 class ItineraryRepository(
     private val geminiApiService: GeminiApiService = RetrofitClient.geminiApiService,
     private val openRouterApiService: OpenRouterApiService = RetrofitClient.openRouterApiService
 ) {
+    // Gera um roteiro de viagem usando o servico de IA.
     suspend fun generateItinerary(
         destination: String,
         startDate: String,
@@ -71,27 +73,36 @@ class ItineraryRepository(
         return Result.failure(Exception("Não foi possível gerar o roteiro. Gemini: $geminiError OpenRouter: $openRouterError"))
     }
 
+    // Tenta gerar o roteiro com modelos Gemini Flash antes do fallback.
     private suspend fun generateWithGemini(prompt: String): Result<String> {
         val apiKey = BuildConfig.GEMINI_API_KEY
         if (apiKey.isBlank() || apiKey == "SUBSTITUA_PELA_SUA_CHAVE") {
             return Result.failure(Exception("chave Gemini ausente"))
         }
 
-        return runCatching {
-            val response = geminiApiService.generateContent(
-                model = GEMINI_MODEL_NAME,
-                apiKey = apiKey,
-                request = GenerateContentRequest(contents = listOf(Content(parts = listOf(Part(text = prompt)))))
-            )
-            response.candidates
-                ?.flatMap { it.content?.parts.orEmpty() }
-                ?.mapNotNull { it.text }
-                ?.joinToString("\n")
-                ?.takeIf { it.isNotBlank() }
-                ?: throw IllegalStateException("resposta vazia")
-        }.mapError("Gemini")
+        var lastError: Throwable? = null
+        GEMINI_MODEL_NAMES.forEach { model ->
+            val result = runCatching {
+                val response = geminiApiService.generateContent(
+                    model = model,
+                    apiKey = apiKey,
+                    request = GenerateContentRequest(contents = listOf(Content(parts = listOf(Part(text = prompt)))))
+                )
+                response.candidates
+                    ?.flatMap { it.content?.parts.orEmpty() }
+                    ?.mapNotNull { it.text }
+                    ?.joinToString("\n")
+                    ?.takeIf { it.isNotBlank() }
+                    ?: throw IllegalStateException("resposta vazia")
+            }
+            if (result.isSuccess) return Result.success(result.getOrThrow())
+            lastError = result.exceptionOrNull()
+        }
+
+        return Result.failure(Exception(lastError?.friendlyMessage("Gemini") ?: "falha no Gemini"))
     }
 
+    // Executa a acao principal de generateWithOpenRouter.
     private suspend fun generateWithOpenRouter(prompt: String): Result<String> {
         val apiKey = BuildConfig.OPENROUTER_API_KEY
         if (apiKey.isBlank()) return Result.failure(Exception("chave OpenRouter ausente"))
@@ -129,7 +140,11 @@ class ItineraryRepository(
     }
 
     private companion object {
-        const val GEMINI_MODEL_NAME = "gemini-flash-latest"
+        val GEMINI_MODEL_NAMES = listOf(
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-1.5-flash"
+        )
         val OPEN_ROUTER_FREE_MODELS = listOf(
             "google/gemma-3-27b-it:free",
             "meta-llama/llama-3.3-70b-instruct:free",
@@ -139,12 +154,14 @@ class ItineraryRepository(
     }
 }
 
+// Executa a acao principal de Result.
 private fun Result<String>.mapError(provider: String): Result<String> =
     fold(
         onSuccess = { Result.success(it) },
         onFailure = { Result.failure(Exception(it.friendlyMessage(provider))) }
     )
 
+// Executa a acao principal de Throwable.
 private fun Throwable.friendlyMessage(provider: String): String =
     when (this) {
         is HttpException -> when (code()) {

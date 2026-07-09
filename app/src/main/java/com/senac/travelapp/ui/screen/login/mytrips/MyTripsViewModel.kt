@@ -12,10 +12,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Guarda o estado exibido pela tela relacionada a MyTripsUiState.
 data class MyTripsUiState(
     val trips: List<TripEntity> = emptyList()
 )
 
+// Controla o estado e as acoes da tela relacionada a MyTripsViewModel.
 class MyTripsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -29,6 +31,7 @@ class MyTripsViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(MyTripsUiState())
     val uiState: StateFlow<MyTripsUiState> = _uiState
 
+    // Carrega as viagens do usuario logado.
     fun loadTrips() {
         viewModelScope.launch {
             val trips = repository.getTripsByUser(UserSession.userId)
@@ -36,6 +39,7 @@ class MyTripsViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Atualiza os dados de uma viagem existente.
     fun update(trip: TripEntity) {
         viewModelScope.launch {
             repository.update(trip)
@@ -43,6 +47,7 @@ class MyTripsViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // Remove uma viagem existente do banco local.
     fun delete(trip: TripEntity) {
         viewModelScope.launch {
             repository.delete(trip)

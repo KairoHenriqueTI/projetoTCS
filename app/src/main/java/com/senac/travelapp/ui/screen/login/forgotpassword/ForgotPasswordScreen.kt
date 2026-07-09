@@ -20,6 +20,7 @@ import androidx.navigation.NavController
 import com.senac.travelapp.ui.theme.Gold
 
 
+// Exibe a tela de recuperacao de senha.
 @Composable
 fun ForgotPasswordScreen(navController: NavController) {
     var email by remember { mutableStateOf("") }

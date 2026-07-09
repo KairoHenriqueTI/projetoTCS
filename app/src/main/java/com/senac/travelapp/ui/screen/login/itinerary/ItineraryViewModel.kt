@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Guarda o estado exibido pela tela relacionada a ItineraryUiState.
 data class ItineraryUiState(
     val trips: List<TripEntity> = emptyList(),
     val selectedTripId: Int? = null,
@@ -26,6 +27,7 @@ data class ItineraryUiState(
     val errorMessage: String = ""
 )
 
+// Controla o estado e as acoes da tela relacionada a ItineraryViewModel.
 class ItineraryViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -41,8 +43,10 @@ class ItineraryViewModel(application: Application) : AndroidViewModel(applicatio
     private val _uiState = MutableStateFlow(ItineraryUiState())
     val uiState: StateFlow<ItineraryUiState> = _uiState
 
+    // Atualiza o campo de estado relacionado a onInterestsChange.
     fun onInterestsChange(v: String) { _uiState.value = _uiState.value.copy(interests = v, errorMessage = "") }
 
+    // Carrega as viagens do usuario logado.
     fun loadTrips() {
         viewModelScope.launch {
             val trips = tripRepository.getTripsByUser(UserSession.userId)
@@ -54,6 +58,7 @@ class ItineraryViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    // Gera um roteiro de viagem usando o servico de IA.
     fun generateItinerary(trip: TripEntity) {
         val state = _uiState.value
         val interests = state.interests.ifBlank {
@@ -88,6 +93,7 @@ class ItineraryViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    // Salva o roteiro atual para consulta posterior.
     fun saveCurrentItinerary() {
         val state = _uiState.value
         val tripId = state.selectedTripId
@@ -104,6 +110,7 @@ class ItineraryViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
+    // Abre um roteiro salvo no modo de leitura.
     fun openSavedItinerary(trip: TripEntity) {
         val saved = prefs.getString(keyForTrip(trip.id), null)
         if (saved.isNullOrBlank()) {
@@ -119,14 +126,17 @@ class ItineraryViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
+    // Fecha o modo de leitura do roteiro.
     fun closeItineraryReader() {
         _uiState.value = _uiState.value.copy(isReadingItinerary = false)
     }
 
+    // Executa a acao principal de loadSavedItineraries.
     private fun loadSavedItineraries(trips: List<TripEntity>): Map<Int, String> =
         trips.mapNotNull { trip ->
             prefs.getString(keyForTrip(trip.id), null)?.let { trip.id to it }
         }.toMap()
 
+    // Executa a acao principal de keyForTrip.
     private fun keyForTrip(tripId: Int) = "trip_${UserSession.userId}_$tripId"
 }

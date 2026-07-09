@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.sin
 import androidx.compose.foundation.layout.offset
 
+// Desenha e anima o aviao da tela de splash.
 @Composable
 fun PlaneAnimation(
     onFinished: () -> Unit

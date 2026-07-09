@@ -11,7 +11,9 @@ import com.senac.travelapp.ui.theme.TravelAppTheme
 import org.osmdroid.config.Configuration
 import java.io.File
 
+// Inicializa a activity principal e carrega a interface Compose.
 class MainActivity : ComponentActivity() {
+    // Prepara a tela inicial quando a activity e criada.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         

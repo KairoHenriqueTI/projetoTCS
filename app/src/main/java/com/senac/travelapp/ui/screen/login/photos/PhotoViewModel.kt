@@ -14,12 +14,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
+// Guarda o estado exibido pela tela relacionada a PhotoUiState.
 data class PhotoUiState(
     val photos: List<PhotoEntity> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String = ""
 )
 
+// Controla o estado e as acoes da tela relacionada a PhotoViewModel.
 class PhotoViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -33,6 +35,7 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(PhotoUiState())
     val uiState: StateFlow<PhotoUiState> = _uiState
 
+    // Carrega as fotos vinculadas a viagem informada.
     fun loadPhotos(tripId: Int) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
@@ -41,8 +44,10 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Cria o arquivo onde a camera deve salvar a foto.
     fun createCameraDestination(context: Context): File = repository.createCameraDestination(context)
 
+    // Salva no banco a foto capturada pela camera.
     fun addPhotoFromCamera(tripId: Int, file: File) {
         viewModelScope.launch {
             try {
@@ -58,6 +63,7 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Copia e salva no banco a foto escolhida da galeria.
     fun addPhotoFromGallery(context: Context, tripId: Int, uri: Uri) {
         viewModelScope.launch {
             try {
@@ -70,6 +76,7 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Remove uma foto vinculada a viagem.
     fun deletePhoto(tripId: Int, photo: PhotoEntity) {
         viewModelScope.launch {
             repository.delete(photo)

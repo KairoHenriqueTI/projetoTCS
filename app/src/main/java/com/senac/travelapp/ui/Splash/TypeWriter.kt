@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 
+// Anima um texto no estilo maquina de escrever.
 @Composable
 fun TypeWriter(
     text: String,

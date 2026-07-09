@@ -50,6 +50,7 @@ import com.senac.travelapp.ui.theme.GradientEnd
 import com.senac.travelapp.ui.theme.GradientMid
 import com.senac.travelapp.ui.theme.GradientStart
 
+// Exibe o relatorio consolidado das viagens.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportScreen(
@@ -106,6 +107,7 @@ fun ReportScreen(
     }
 }
 
+// Executa a acao principal de ReportContent.
 @Composable
 private fun ReportContent(trips: List<TripEntity>, modifier: Modifier = Modifier) {
     val totalBudget = trips.sumOf { it.budget }
@@ -184,6 +186,7 @@ private fun ReportContent(trips: List<TripEntity>, modifier: Modifier = Modifier
     }
 }
 
+// Executa a acao principal de ReportMetricCard.
 @Composable
 private fun ReportMetricCard(title: String, value: String, modifier: Modifier = Modifier) {
     ReportCard(modifier = modifier) {
@@ -194,6 +197,7 @@ private fun ReportMetricCard(title: String, value: String, modifier: Modifier = 
     }
 }
 
+// Executa a acao principal de TripReportCard.
 @Composable
 private fun TripReportCard(trip: TripEntity) {
     ReportCard {
@@ -211,6 +215,7 @@ private fun TripReportCard(trip: TripEntity) {
     }
 }
 
+// Executa a acao principal de ReportCard.
 @Composable
 private fun ReportCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
@@ -226,6 +231,7 @@ private fun ReportCard(modifier: Modifier = Modifier, content: @Composable Colum
     }
 }
 
+// Executa a acao principal de EmptyReport.
 @Composable
 private fun EmptyReport(modifier: Modifier = Modifier) {
     Box(

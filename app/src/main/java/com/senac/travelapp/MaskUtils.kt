@@ -1,5 +1,6 @@
 package com.senac.travelapp
 
+// Formata o telefone digitado pelo usuario.
 fun phoneMask(input: String): String {
     val digits = input.filter { it.isDigit() }.take(11)
     if (digits.isEmpty()) return ""
@@ -11,6 +12,7 @@ fun phoneMask(input: String): String {
     }
 }
 
+// Formata um texto numerico como moeda brasileira.
 fun currencyMask(input: String): String {
     val digits = input.filter { it.isDigit() }.take(10)
     if (digits.isEmpty()) return ""
@@ -25,6 +27,7 @@ fun currencyMask(input: String): String {
     return "R$ $intFormatted,${decPart.toString().padStart(2, '0')}"
 }
 
+// Converte um valor monetario formatado para Double.
 fun currencyToDouble(masked: String): Double {
     return masked
         .replace("R$", "")
@@ -34,6 +37,7 @@ fun currencyToDouble(masked: String): Double {
         .toDoubleOrNull() ?: 0.0
 }
 
+// Normaliza a entrada decimal digitada pelo usuario.
 fun decimalInput(input: String): String {
     val normalized = input.replace(',', '.')
     val builder = StringBuilder()
@@ -58,5 +62,6 @@ fun decimalInput(input: String): String {
     return builder.toString().take(12)
 }
 
+// Converte um texto decimal para Double com seguranca.
 fun decimalTextToDouble(value: String): Double =
     value.replace(".", "").replace(",", ".").toDoubleOrNull() ?: 0.0

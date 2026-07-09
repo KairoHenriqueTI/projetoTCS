@@ -29,12 +29,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 import kotlin.coroutines.resume
 
+// Representa os dados usados por LocationInfo.
 data class LocationInfo(
     val latitude: Double,
     val longitude: Double,
@@ -42,6 +39,7 @@ data class LocationInfo(
     val city: String?
 )
 
+// Centraliza as operacoes de dados relacionadas a LocationRepository.
 class LocationRepository(private val context: Context) {
 
     private val fusedClient = LocationServices.getFusedLocationProviderClient(context)
@@ -56,6 +54,7 @@ class LocationRepository(private val context: Context) {
     }.build()
 
 
+    // Busca a localizacao atual e tenta identificar a cidade pelo Geocoder.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -80,8 +79,7 @@ class LocationRepository(private val context: Context) {
         Log.d("LocationRepo", "Localização encontrada: ${location.latitude}, ${location.longitude}")
         
         val city = getCityFromCoordinates(location.latitude, location.longitude)
-            ?: findNearestCity(location.latitude, location.longitude)
-            
+
         return LocationInfo(
             latitude = location.latitude,
             longitude = location.longitude,
@@ -90,6 +88,7 @@ class LocationRepository(private val context: Context) {
         )
     }
 
+    // Recupera a ultima localizacao conhecida sem forcar nova leitura do GPS.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -102,6 +101,7 @@ class LocationRepository(private val context: Context) {
         }
     }
 
+    // Solicita uma unica localizacao atual com timeout para evitar espera infinita.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -116,6 +116,7 @@ class LocationRepository(private val context: Context) {
         }
     }
 
+    // Usa o LocationManager tradicional quando o Fused Location falha.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -137,29 +138,7 @@ class LocationRepository(private val context: Context) {
         }
     }
 
-    private val brazilianCities = listOf(
-        Pair("Blumenau", Pair(-26.9194, -49.0661)),
-        Pair("Florianópolis", Pair(-27.5954, -48.5480)),
-        Pair("São Paulo", Pair(-23.5505, -46.6333)),
-        Pair("Rio de Janeiro", Pair(-22.9068, -43.1729)),
-        Pair("Curitiba", Pair(-25.4284, -49.2733)),
-        Pair("Porto Alegre", Pair(-30.0346, -51.2177)),
-        Pair("Joinville", Pair(-26.3044, -48.8487)),
-        Pair("Itajaí", Pair(-26.9078, -48.6619)),
-        Pair("Balneário Camboriú", Pair(-26.9908, -48.6348)),
-        Pair("Brusque", Pair(-27.0983, -48.9169)),
-        Pair("Chapecó", Pair(-27.1005, -52.6150)),
-        Pair("Criciúma", Pair(-28.6775, -49.3700)),
-        Pair("Lages", Pair(-27.8153, -50.3266)),
-        Pair("Belo Horizonte", Pair(-19.9167, -43.9345)),
-        Pair("Salvador", Pair(-12.9714, -38.5014)),
-        Pair("Brasília", Pair(-15.7801, -47.9292)),
-        Pair("Manaus", Pair(-3.1190, -60.0217)),
-        Pair("Fortaleza", Pair(-3.7172, -38.5433)),
-        Pair("Recife", Pair(-8.0476, -34.8770)),
-        Pair("Goiânia", Pair(-16.6869, -49.2648))
-    )
-
+    // Converte latitude e longitude em nome de cidade usando o Geocoder do Android.
     private suspend fun getCityFromCoordinates(
         latitude: Double,
         longitude: Double
@@ -189,12 +168,14 @@ class LocationRepository(private val context: Context) {
         }
     }
 
+    // Emite atualizacoes continuas de localizacao enquanto houver observadores ativos.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
     ])
     fun locationFlow(): Flow<Location> = callbackFlow {
         val callback = object : LocationCallback() {
+            // Recebe a nova localizacao entregue pelo Fused Location Provider.
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { trySend(it) }
             }
@@ -203,6 +184,7 @@ class LocationRepository(private val context: Context) {
         awaitClose { fusedClient.removeLocationUpdates(callback) }
     }.flowOn(Dispatchers.IO)
 
+    // Emite localizacao junto com a cidade resolvida pelo Geocoder.
     @RequiresPermission(anyOf = [
         Manifest.permission.ACCESS_FINE_LOCATION,
         Manifest.permission.ACCESS_COARSE_LOCATION
@@ -211,7 +193,6 @@ class LocationRepository(private val context: Context) {
         locationFlow()
             .map { location ->
                 val city = getCityFromCoordinates(location.latitude, location.longitude)
-                    ?: findNearestCity(location.latitude, location.longitude)
                 LocationInfo(
                     latitude = location.latitude,
                     longitude = location.longitude,
@@ -220,20 +201,4 @@ class LocationRepository(private val context: Context) {
                 )
             }
             .distinctUntilChangedBy { it.city }
-
-    private fun findNearestCity(lat: Double, lng: Double): String {
-        return brazilianCities.minByOrNull { (_, coords) ->
-            haversineDistance(lat, lng, coords.first, coords.second)
-        }?.first ?: "Desconhecida"
-    }
-
-    private fun haversineDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-        val r = 6371.0
-        val dLat = Math.toRadians(lat2 - lat1)
-        val dLon = Math.toRadians(lon2 - lon1)
-        val a = sin(dLat / 2) * sin(dLat / 2) +
-                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-                sin(dLon / 2) * sin(dLon / 2)
-        return r * 2 * atan2(sqrt(a), sqrt(1 - a))
-    }
 }

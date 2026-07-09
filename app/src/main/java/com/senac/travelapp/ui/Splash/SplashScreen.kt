@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 
+// Exibe a tela de abertura antes da navegacao principal.
 @Composable
 fun SplashScreen(
     navController: NavController

@@ -25,6 +25,7 @@ import androidx.navigation.NavController
 import com.senac.travelapp.ui.navigation.Screen
 import com.senac.travelapp.ui.theme.Gold
 
+// Exibe a tela de login e suas acoes de entrada.
 @Composable
 fun LoginScreen(
     navController: NavController,

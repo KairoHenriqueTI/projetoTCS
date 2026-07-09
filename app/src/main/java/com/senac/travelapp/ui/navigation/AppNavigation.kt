@@ -17,6 +17,7 @@ import com.senac.travelapp.ui.screen.login.photos.PhotoScreen
 import com.senac.travelapp.ui.screen.login.register.RegisterScreen
 import com.senac.travelapp.ui.screen.login.report.ReportScreen
 
+// Configura o grafo de navegacao entre as telas do app.
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()

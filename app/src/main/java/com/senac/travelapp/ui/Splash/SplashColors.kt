@@ -2,6 +2,7 @@ package com.senac.travelapp.ui.Splash
 
 import androidx.compose.ui.graphics.Color
 
+// Agrupa as cores usadas na tela de splash.
 object SplashColors {
 
     val BlueMiddle = Color(0xFF050509)

@@ -7,7 +7,9 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+// Define o contrato de acesso para GeminiApiService.
 interface GeminiApiService {
+    // Executa a acao principal de generateContent.
     @POST("v1beta/models/{model}:generateContent")
     suspend fun generateContent(
         @Path("model") model: String,

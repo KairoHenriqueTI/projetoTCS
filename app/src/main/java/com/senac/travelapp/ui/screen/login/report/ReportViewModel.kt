@@ -12,11 +12,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Guarda o estado exibido pela tela relacionada a ReportUiState.
 data class ReportUiState(
     val trips: List<TripEntity> = emptyList(),
     val isLoading: Boolean = false
 )
 
+// Controla o estado e as acoes da tela relacionada a ReportViewModel.
 class ReportViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -30,6 +32,7 @@ class ReportViewModel(application: Application) : AndroidViewModel(application) 
     private val _uiState = MutableStateFlow(ReportUiState())
     val uiState: StateFlow<ReportUiState> = _uiState
 
+    // Carrega os dados usados no relatorio de viagens.
     fun loadReport() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)

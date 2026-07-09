@@ -22,6 +22,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+// Guarda o estado exibido pela tela relacionada a MenuUiState.
 data class MenuUiState(
     val currentCity: String? = null,
     val currentTrip: TripEntity? = null,
@@ -31,6 +32,7 @@ data class MenuUiState(
     val locationError: String? = null
 )
 
+// Controla o estado e as acoes da tela relacionada a MenuViewModel.
 class MenuViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -45,6 +47,7 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MenuUiState())
     val uiState: StateFlow<MenuUiState> = _uiState
 
+    // Busca a localizacao atual e identifica a viagem em andamento.
     fun loadLocationAndTrip() {
         val hasPermission = ContextCompat.checkSelfPermission(
             getApplication(),
@@ -87,12 +90,14 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Executa a acao principal de matchesDestination.
     private fun matchesDestination(destination: String, city: String): Boolean {
         val normalizedDest = normalizeText(destination)
         val normalizedCity = normalizeText(city)
         return normalizedDest.contains(normalizedCity) || normalizedCity.contains(normalizedDest)
     }
 
+    // Executa a acao principal de normalizeText.
     private fun normalizeText(value: String): String {
         return Normalizer.normalize(value, Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")
@@ -100,6 +105,7 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
             .trim()
     }
 
+    // Executa a acao principal de isWithinDateRange.
     private fun isWithinDateRange(startDate: String, endDate: String): Boolean {
         return try {
             val fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy")

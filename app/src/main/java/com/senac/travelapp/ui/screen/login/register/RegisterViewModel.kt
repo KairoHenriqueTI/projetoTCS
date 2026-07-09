@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+// Guarda o estado exibido pela tela relacionada a RegisterUiState.
 data class RegisterUiState(
     val name: String = "",
     val email: String = "",
@@ -23,6 +24,7 @@ data class RegisterUiState(
     val success: Boolean = false
 )
 
+// Controla o estado e as acoes da tela relacionada a RegisterViewModel.
 class RegisterViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -36,15 +38,21 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState
 
+    // Atualiza o campo de estado relacionado a onNameChange.
     fun onNameChange(value: String) { _uiState.value = _uiState.value.copy(name = value, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onEmailChange.
     fun onEmailChange(value: String) { _uiState.value = _uiState.value.copy(email = value, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onPhoneChange.
     fun onPhoneChange(value: String) {
         val masked = phoneMask(value)
         _uiState.value = _uiState.value.copy(phone = masked, errorMessage = "")
     }
+    // Atualiza o campo de estado relacionado a onPasswordChange.
     fun onPasswordChange(value: String) { _uiState.value = _uiState.value.copy(password = value, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onConfirmPasswordChange.
     fun onConfirmPasswordChange(value: String) { _uiState.value = _uiState.value.copy(confirmPassword = value, errorMessage = "") }
 
+    // Valida os dados e cadastra um novo usuario.
     fun register() {
         val state = _uiState.value
 

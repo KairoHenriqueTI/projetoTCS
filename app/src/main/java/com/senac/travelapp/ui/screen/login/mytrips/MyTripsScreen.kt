@@ -31,6 +31,7 @@ import com.senac.travelapp.ui.theme.Gold
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+// Exibe a lista de viagens cadastradas pelo usuario.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyTripsScreen(
@@ -127,6 +128,7 @@ fun MyTripsScreen(
     }
 }
 
+// Mostra um card de viagem com gesto de arrastar.
 @Composable
 fun SwipeableTripCard(trip: TripEntity, onLongClick: () -> Unit, onSwipe: () -> Unit) {
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -165,6 +167,7 @@ fun SwipeableTripCard(trip: TripEntity, onLongClick: () -> Unit, onSwipe: () -> 
     }
 }
 
+// Mostra os dados principais de uma viagem.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TripCard(trip: TripEntity, onLongClick: () -> Unit) {
@@ -213,6 +216,7 @@ fun TripCard(trip: TripEntity, onLongClick: () -> Unit) {
     }
 }
 
+// Exibe o dialogo para editar uma viagem existente.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditTripDialog(trip: TripEntity, onDismiss: () -> Unit, onConfirm: (TripEntity) -> Unit) {

@@ -6,6 +6,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+// Configura os clientes Retrofit usados nas chamadas de API.
 object RetrofitClient {
 
     private const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/"

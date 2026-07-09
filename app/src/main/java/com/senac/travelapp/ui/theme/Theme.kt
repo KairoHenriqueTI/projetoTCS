@@ -28,6 +28,7 @@ private val DarkColorScheme = darkColorScheme(
     error = Color(0xFFCF6679)
 )
 
+// Aplica o tema visual padrao em todo o app.
 @Composable
 fun TravelAppTheme(content: @Composable () -> Unit) {
     val view = LocalView.current

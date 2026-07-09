@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import com.senac.travelapp.decimalInput
 import com.senac.travelapp.decimalTextToDouble
 
+// Guarda o estado exibido pela tela relacionada a NewTripUiState.
 data class NewTripUiState(
     val destination: String = "",
     val type: String = "Lazer",
@@ -25,6 +26,7 @@ data class NewTripUiState(
     val success: Boolean = false
 )
 
+// Controla o estado e as acoes da tela relacionada a NewTripViewModel.
 class NewTripViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = Room.databaseBuilder(
@@ -38,14 +40,20 @@ class NewTripViewModel(application: Application) : AndroidViewModel(application)
     private val _uiState = MutableStateFlow(NewTripUiState())
     val uiState: StateFlow<NewTripUiState> = _uiState
 
+    // Atualiza o campo de estado relacionado a onDestinationChange.
     fun onDestinationChange(v: String) { _uiState.value = _uiState.value.copy(destination = v, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onTypeChange.
     fun onTypeChange(v: String) { _uiState.value = _uiState.value.copy(type = v) }
+    // Atualiza o campo de estado relacionado a onStartDateChange.
     fun onStartDateChange(v: String) { _uiState.value = _uiState.value.copy(startDate = v, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onEndDateChange.
     fun onEndDateChange(v: String) { _uiState.value = _uiState.value.copy(endDate = v, errorMessage = "") }
+    // Atualiza o campo de estado relacionado a onBudgetChange.
     fun onBudgetChange(v: String) {
         _uiState.value = _uiState.value.copy(budget = decimalInput(v), errorMessage = "")
     }
 
+    // Valida e salva a nova viagem no banco local.
     fun save() {
         val state = _uiState.value
         if (state.destination.isBlank() || state.startDate.isBlank() ||

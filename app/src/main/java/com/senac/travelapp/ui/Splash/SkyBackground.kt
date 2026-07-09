@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 
+// Desenha o fundo visual da tela de splash.
 @Composable
 fun SkyBackground() {
 

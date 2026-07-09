@@ -50,6 +50,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 
+// Exibe a galeria de fotos vinculadas a viagem.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhotoScreen(
@@ -213,6 +214,7 @@ fun PhotoScreen(
     }
 }
 
+// Executa a acao principal de PhotoThumbnail.
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PhotoThumbnail(path: String, onClick: () -> Unit, onLongClick: () -> Unit) {
@@ -233,6 +235,7 @@ private fun PhotoThumbnail(path: String, onClick: () -> Unit, onLongClick: () ->
     }
 }
 
+// Executa a acao principal de FullScreenImageViewer.
 @Composable
 private fun FullScreenImageViewer(path: String, onClose: () -> Unit) {
     var bitmap by remember(path) { mutableStateOf<Bitmap?>(null) }
@@ -264,6 +267,7 @@ private fun FullScreenImageViewer(path: String, onClose: () -> Unit) {
     }
 }
 
+// Executa a acao principal de decodeSampledBitmap.
 private fun decodeSampledBitmap(path: String, reqWidth: Int, reqHeight: Int): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(path, bounds)

@@ -61,6 +61,7 @@ import com.senac.travelapp.ui.theme.GradientEnd
 import com.senac.travelapp.ui.theme.GradientMid
 import com.senac.travelapp.ui.theme.GradientStart
 
+// Exibe a tela de geracao e leitura de roteiros.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ItineraryScreen(
@@ -179,6 +180,7 @@ fun ItineraryScreen(
     }
 }
 
+// Executa a acao principal de ItineraryReader.
 @Composable
 private fun ItineraryReader(
     title: String,
@@ -238,6 +240,7 @@ private fun ItineraryReader(
     }
 }
 
+// Executa a acao principal de EmptyTripsCard.
 @Composable
 private fun EmptyTripsCard() {
     Card(
@@ -258,6 +261,7 @@ private fun EmptyTripsCard() {
     }
 }
 
+// Executa a acao principal de TripItineraryCard.
 @Composable
 private fun TripItineraryCard(
     trip: TripEntity,
@@ -349,6 +353,7 @@ private fun TripItineraryCard(
     }
 }
 
+// Executa a acao principal de ItineraryResultCard.
 @Composable
 private fun ItineraryResultCard(
     title: String,

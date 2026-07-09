@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.senac.travelapp.ui.theme.Gold
 
+// Exibe a tela de cadastro de novo usuario.
 @Composable
 fun RegisterScreen(
     navController: NavController,
@@ -185,6 +186,7 @@ fun RegisterScreen(
     }
 }
 
+// Executa a acao principal de inputColors.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun inputColors() = OutlinedTextFieldDefaults.colors(

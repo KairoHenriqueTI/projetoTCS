@@ -37,6 +37,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 
+// Exibe a tela principal com viagem corrente e atalhos.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen(
@@ -196,6 +197,7 @@ fun MenuScreen(
     }
 }
 
+// Renderiza o mapa da viagem usando OpenStreetMap.
 @Composable
 fun TripMap(latitude: Double, longitude: Double, modifier: Modifier = Modifier) {
     val point = remember(latitude, longitude) { GeoPoint(latitude, longitude) }
@@ -235,6 +237,7 @@ fun TripMap(latitude: Double, longitude: Double, modifier: Modifier = Modifier) 
     )
 }
 
+// Mostra uma linha simples de informacao da viagem.
 @Composable
 fun TripInfoRow(label: String, value: String) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

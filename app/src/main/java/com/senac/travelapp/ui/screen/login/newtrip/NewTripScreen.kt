@@ -26,6 +26,7 @@ import com.senac.travelapp.ui.theme.Gold
 import java.text.SimpleDateFormat
 import java.util.*
 
+// Exibe o formulario de criacao de nova viagem.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewTripScreen(
@@ -229,6 +230,7 @@ fun NewTripScreen(
     }
 }
 
+// Retorna as cores padrao dos campos de texto.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun fieldColors() = OutlinedTextFieldDefaults.colors(
